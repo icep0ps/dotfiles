@@ -127,3 +127,7 @@ export PATH=/home/overlord/.opencode/bin:$PATH
 export PATH="$PATH:/home/overlord/.turso"
 export VISUAL=nvim
 export EDITOR=nvim
+
+
+#go lang
+export PATH=$PATH:/usr/local/go/bin
