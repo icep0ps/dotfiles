@@ -43,7 +43,11 @@
        :space-evenly false
        :width 400
        :height 120
-    (image :path music_art :class "album-art" :image-height 120 :image-width 120)
+    (stack :selected {music_art == "" ? 0 : 1} :transition "none"
+      (box :class "album-art album-art-empty"
+           :width 120 :height 120 :halign "center" :valign "center"
+        (label :text "󰝚" :class "empty-icon"))
+      (image :path music_art :class "album-art" :image-height 120 :image-width 120 :height 120 :width 120))
     (box :class "song-info"
          :orientation "vertical"
          :width 250

@@ -127,10 +127,12 @@ get_api_playback() {
   fi
   
   log "INFO: API playback detected - $title by $artist on $device"
-  
-  cat <<EOF
-{"status":"$status","title":"$title","artist":"$artist","album":"$album","position":"$position","length":"$length","device":"$device","art_url":"$art_url","source":"api"}
-EOF
+
+  jq -cn \
+    --arg status "$status" --arg title "$title" --arg artist "$artist" \
+    --arg album "$album" --arg position "$position" --arg length "$length" \
+    --arg device "$device" --arg art_url "$art_url" \
+    '{"status":$status,"title":$title,"artist":$artist,"album":$album,"position":$position,"length":$length,"device":$device,"art_url":$art_url,"source":"api"}'
   return 0
 }
 
@@ -148,9 +150,11 @@ get_local_playback() {
   local position=$(playerctl metadata --player=spotify_player --format '{{duration(position)}}' 2>/dev/null || echo "0:00")
   local length=$(playerctl metadata --player=spotify_player --format '{{duration(mpris:length)}}' 2>/dev/null || echo "0:00")
   
-  cat <<EOF
-{"status":"$status","title":"$title","artist":"$artist","album":"$album","position":"$position","length":"$length","device":"spotify-player","art_url":"$art_url","source":"local"}
-EOF
+  jq -cn \
+    --arg status "$status" --arg title "$title" --arg artist "$artist" \
+    --arg album "$album" --arg position "$position" --arg length "$length" \
+    --arg art_url "$art_url" \
+    '{"status":$status,"title":$title,"artist":$artist,"album":$album,"position":$position,"length":$length,"device":"spotify-player","art_url":$art_url,"source":"local"}'
   return 0
 }
 
