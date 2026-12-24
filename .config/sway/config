@@ -19,6 +19,12 @@ bindsym XF86AudioLowerVolume exec pamixer -d 10
 bindsym XF86AudioMute exec pamixer -t
 bindsym XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
 
+# Media keys (requires playerctl)
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioPause exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+
 # Screen brightness controls (requires brightnessctl)
 bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
 bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
@@ -39,7 +45,7 @@ bindsym $mod+Shift+q kill
 bindsym $mod+p exec "rofi -show drun"
 
 # Open power menue
-bindsym Mod1+F4 exec "${HOME}/.config/polybar/scripts/powermenu.sh"
+bindsym Mod1+F4 exec "${HOME}/.config/waybar/scripts/powermenu.sh"
 # bindsym Mod1+F4 exec "${HOME}/.config/waybar/scripts/restart-waybar.sh"
 
 # Toggle notifications center
@@ -201,5 +207,8 @@ exec udiskie --automount --notify --smart-tray
 
 # Sway automate locking after a period of inactivity
 exec swayidle -w \
-     timeout 300 'swaylock -f --grace 10 --fade-in 8'
+     timeout 300 'swaylock -f --grace 10 --fade-in 8' \
+     timeout 600 'swaymsg "output * power off"' \
+     resume 'swaymsg "output * power on"' \
+     before-sleep 'swaylock -f --grace 0 --fade-in 0'
 
