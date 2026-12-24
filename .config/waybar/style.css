@@ -35,6 +35,8 @@ window#waybar {
 #custom-mic,
 #battery,
 #network,
+#bluetooth,
+#custom-notifications,
 #memory,
 #tray,
 #clock,
@@ -96,24 +98,58 @@ window#waybar {
 }
 
 #pulseaudio {
-  background: @module_bg_6;
+  background: @module_bg_7;
   color: @text_color;
   padding: 0 8px;
   border: none;
 }
 
 #battery {
-  background: @module_bg_5;
+  background: @module_bg_6;
   color: @text_color;
   padding: 0 8px;
   border: none;
 }
 
 #network {
-  background: @module_bg_4;
+  background: @module_bg_5;
   color: @text_color;
   padding: 0 8px;
   border: none;
+}
+
+#bluetooth,
+#custom-notifications {
+  color: @text_color;
+  padding: 0 8px;
+  border: none;
+}
+
+#bluetooth {
+  background: @module_bg_4;
+}
+
+#custom-notifications {
+  background: @module_bg_2;
+}
+
+#custom-notifications.new {
+  background: @active_workspace_bg;
+  color: @active_workspace_text;
+}
+
+#custom-notifications.dnd {
+  color: @empty_workspace_text;
+}
+
+#battery.warning:not(.charging) {
+  background: #ffb454;
+  color: @active_workspace_text;
+}
+
+#battery.critical:not(.charging) {
+  background: @urgent_workspace_bg;
+  color: @active_workspace_text;
 }
 
 #memory {
@@ -124,7 +160,7 @@ window#waybar {
 }
 
 #tray {
-  background: @module_bg_2;
+  background: @module_bg_1;
   padding: 0 8px;
   border: none;
 }
@@ -143,7 +179,7 @@ window#waybar {
 }
 
 #clock {
-  background: @module_bg_2;
+  background: @module_bg_1;
   color: @text_color;
   padding: 0 8px;
   border: none;

@@ -11,6 +11,7 @@ restart_eww="$(printf '\U000F0403')  Restart Eww"
 options="$reload_sway\n$restart_waybar\n$reload_waybar\n$restart_eww"
 
 chosen=$(echo -e "$options" | rofi -dmenu \
+  -theme-str 'window {width: 280px;}' \
   -p "$(printf '\U000F0493')  Reload Components" -selected-row 0)
 
 case "$chosen" in

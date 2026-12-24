@@ -6,8 +6,8 @@ CONFIG_DIR="$HOME/.config/openvpn"
 CRED_FILE="$HOME/.vpn_credentials"
 LAST_SERVER_FILE="$HOME/.config/vpn-last-server"
 STOP_FLAG="/tmp/vpn_stop_requested"
-ROFI_PICKER=(-theme-str 'window {width: 550px;} listview { columns: 4; }' -i -dmenu -p "VPN")
-ROFI_MENU=(-theme-str 'window {width: 300px;}' -i -dmenu -p "VPN")
+ROFI_PICKER=(-theme-str 'window {width: 440px;} listview {columns: 2;}' -i -dmenu -p "VPN")
+ROFI_MENU=(-theme-str 'window {width: 360px;}' -i -dmenu -p "VPN")
 
 notify_vpn() {
   notify-send -u "$1" -i "network-vpn" "VPN" "$2" 2>/dev/null || true

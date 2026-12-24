@@ -8,9 +8,15 @@ Wayland compositor configuration for tiling window management.
 
 | Key | Action |
 |-----|--------|
-| `Mod+Return` | Open terminal (foot) |
+| `Mod+Return` | Open terminal (kitty) |
 | `Mod+Shift+q` | Kill focused window |
-| `Mod+d` | Application launcher (rofi) |
+| `Mod+p` | Application launcher (rofi) |
+| `Mod+n` | Wi-Fi menu |
+| `Mod+b` | Bluetooth menu |
+| `Alt+F4` | Power menu |
+| `Mod+Ctrl+l` | Lock screen |
+| `Mod+Shift+n` | Control center |
+| `Mod+Shift+r` | Reload components menu |
 | `Mod+Shift+c` | Reload configuration |
 | `Mod+Shift+e` | Exit sway |
 
@@ -18,9 +24,9 @@ Wayland compositor configuration for tiling window management.
 
 | Key | Action |
 |-----|--------|
-| `Mod+h/j/k/l` | Focus left/down/up/right |
-| `Mod+Shift+h/j/k/l` | Move window left/down/up/right |
-| `Mod+b` | Split horizontal |
+| `Mod+j/k/l/;` or arrows | Focus left/down/up/right |
+| `Mod+Shift+j/k/l/;` or arrows | Move window left/down/up/right |
+| `Mod+h` | Split horizontal |
 | `Mod+v` | Split vertical |
 | `Mod+f` | Toggle fullscreen |
 | `Mod+Shift+Space` | Toggle floating |
@@ -52,15 +58,8 @@ Wayland compositor configuration for tiling window management.
 | `XF86AudioMicMute` | Toggle mic mute |
 | `XF86MonBrightnessUp` | Brightness up |
 | `XF86MonBrightnessDown` | Brightness down |
-| `Mod+m` | Toggle music widget |
+| `XF86AudioPlay/Next/Prev` | Media controls |
 | `Print` | Screenshot (region select) |
-
-### Scratchpad
-
-| Key | Action |
-|-----|--------|
-| `Mod+Shift+minus` | Move to scratchpad |
-| `Mod+minus` | Show scratchpad |
 
 ## Features
 
@@ -79,14 +78,14 @@ Region selection with slurp, saves to `~/Pictures/screenshots/` and copies to cl
 **Script:** `.config/sway/screenshot.sh`
 
 ### Gaps & Borders
-- Inner gaps: 5px
-- Outer gaps: 5px
+- Inner gaps: 0
+- Outer gaps: 0
 - Border width: 2px
 
 **Customize:**
 ```
-gaps inner 5
-gaps outer 5
+gaps inner 0
+gaps outer 0
 default_border pixel 2
 ```
 
@@ -97,7 +96,8 @@ Services started on sway launch:
 - `mako` - Notifications
 - `autotiling` - Auto split direction
 - `swaybg` - Wallpaper
-- Power monitor (battery notifications)
+- Power monitor (charger plug/unplug notifications)
+- `swayidle` - Locks after 5 minutes and before sleep, screen off after 10
 
 ## Display Configuration
 
@@ -115,7 +115,7 @@ swaymsg -t get_outputs
 
 ### Wallpaper
 ```
-output * bg ~/Pictures/wallpaper.jpg fill
+exec_always swaybg -i $HOME/Pictures/wallpaper.jpg --mode fill
 ```
 
 ## Customization
@@ -161,7 +161,7 @@ sudo pacman -S grim slurp wl-clipboard
 sway swaybg swaylock swayidle
 
 # Tools
-waybar mako rofi foot
+waybar mako rofi kitty playerctl
 grim slurp wl-clipboard
 autotiling
 

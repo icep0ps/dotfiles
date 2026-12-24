@@ -4,7 +4,8 @@
 # =============================================================
 
 EWW_BIN="/home/overlord/.local/share/eww/eww"
-ROFI_ARGS=(-theme-str 'window {width: 520px;}' -i -l 12 -no-custom)
+ROFI_ARGS=(-theme "$HOME/.config/rofi/menu.rasi" -i)
+LIST_ARGS=("${ROFI_ARGS[@]}" -no-custom) # pick from a list
 
 $EWW_BIN close control_center
 
@@ -15,6 +16,22 @@ $EWW_BIN close control_center
 notify() { notify-send "$1" "${2:-}"; }
 notify_err() { notify-send -u critical "$1" "${2:-}"; }
 wifi_on() { nmcli radio wifi | grep -q "enabled"; }
+is_saved() { nmcli connection show "$1" &>/dev/null; }
+
+# Free-text prompt. Returns non-zero if cancelled with Escape.
+ask() { rofi -dmenu -l 0 -p "$1" "${ROFI_ARGS[@]}" "${@:2}" </dev/null; }
+
+# Join a new network: join <ssid> <password, may be empty> [hidden]
+join() {
+  local args=(device wifi connect "$1") was_saved=
+  is_saved "$1" && was_saved=1
+  [[ -n "$2" ]] && args+=(password "$2")
+  [[ -n "$3" ]] && args+=(hidden yes)
+  nmcli "${args[@]}" &>/dev/null && return 0
+  # don't keep a broken profile, or the password is never asked for again
+  [[ -z "$was_saved" ]] && nmcli connection delete "$1" &>/dev/null
+  return 1
+}
 
 get_ip() {
   local dev
@@ -36,35 +53,40 @@ get_networks() {
   security_map=()
   band_map=()
   connected_map=()
-  local seen=()
-  local rofi_list=""
+  NETWORKS=()
+  local -A seen=()
 
-  while IFS=':' read -r in_use ssid security bars freq; do
-    [[ -z "$ssid" ]] && continue
-    [[ " ${seen[*]} " == *" $ssid "* ]] && continue
-    seen+=("$ssid")
+  # SSID is last so that names containing ":" stay in one piece
+  while IFS=':' read -r in_use security signal freq ssid; do
+    ssid="${ssid//\\:/:}"
+    ssid="${ssid//\\\\/\\}"
+    [[ -z "$ssid" || -n "${seen[$ssid]}" ]] && continue
+    seen["$ssid"]=1
 
     local band="2.4G"
-    [[ "$freq" == *"5"* ]] && band=" 5G "
+    [[ "$freq" == 5* ]] && band="5G"
 
-    local sec_icon="󰌿 "
-    [[ -n "$security" && "$security" != "--" ]] && sec_icon="󰌾 "
+    local strength="󰤟"
+    ((signal >= 40)) && strength="󰤢"
+    ((signal >= 60)) && strength="󰤥"
+    ((signal >= 80)) && strength="󰤨"
+
+    local lock=""
+    [[ -n "$security" && "$security" != "--" ]] && lock="  󰌾"
 
     local active=""
     [[ "$in_use" == "*" ]] && {
-      active=" 󰱓"
+      active="  󰄬"
       connected_map["$ssid"]=1
     }
 
-    local display="${bars}  ${sec_icon}  ${band}  ${ssid}${active}"
+    local display="${strength}  ${ssid}${lock}${active}"
 
     ssid_map["$display"]="$ssid"
     security_map["$ssid"]="$security"
     band_map["$ssid"]="$band"
-    rofi_list+="${display}\n"
-  done < <(nmcli -t -f IN-USE,SSID,SECURITY,BARS,FREQ device wifi list 2>/dev/null)
-
-  ROFI_LIST="${rofi_list%\\n}"
+    NETWORKS+=("$display")
+  done < <(nmcli -t -f IN-USE,SECURITY,SIGNAL,FREQ,SSID device wifi list 2>/dev/null)
 }
 
 # -------------------------------------------------------------
@@ -82,7 +104,7 @@ connected_submenu() {
     "󰌐  Disconnect" \
     "󰮯  Forget Network" \
     "󰁍  Back" |
-    rofi -dmenu -p "${ssid}  |  ${ip:-no ip}  |  ${band:-?}" "${ROFI_ARGS[@]}")
+    rofi -dmenu -p "${ssid}  |  ${ip:-no ip}  |  ${band:-?}" "${LIST_ARGS[@]}")
 
   [[ -z "$choice" ]] && return
 
@@ -94,7 +116,7 @@ connected_submenu() {
   *Forget*)
     local confirm
     confirm=$(printf '%s\n' "Yes, forget it" "Cancel" |
-      rofi -dmenu -p "Forget \"${ssid}\"?" "${ROFI_ARGS[@]}")
+      rofi -dmenu -p "Forget \"${ssid}\"?" "${LIST_ARGS[@]}")
     [[ "$confirm" == "Yes"* ]] && {
       nmcli connection delete "$ssid" &>/dev/null
       notify "Forgotten" "${ssid} removed from saved networks."
@@ -112,7 +134,7 @@ connect_to() {
   local ssid="$1"
   local security="${security_map[$ssid]}"
 
-  if nmcli connection show "$ssid" &>/dev/null; then
+  if is_saved "$ssid"; then
     notify "Connecting" "Reconnecting to ${ssid}..."
     nmcli connection up "$ssid" &>/dev/null &&
       notify "Connected" "Now on ${ssid}." ||
@@ -120,16 +142,13 @@ connect_to() {
     return
   fi
 
+  local pw=""
   if [[ -n "$security" && "$security" != "--" ]]; then
-    local pw
-    pw=$(rofi -dmenu -password -p "Password for \"${ssid}\"" "${ROFI_ARGS[@]}")
+    pw=$(ask "Password for \"${ssid}\"" -password)
     [[ -z "$pw" ]] && return
-    nmcli device wifi connect "$ssid" password "$pw" &>/dev/null
-  else
-    nmcli device wifi connect "$ssid" &>/dev/null
   fi
 
-  [[ $? -eq 0 ]] &&
+  join "$ssid" "$pw" &&
     notify "Connected" "Now on ${ssid}." ||
     notify_err "Failed" "Wrong password or ${ssid} unreachable."
 }
@@ -140,13 +159,13 @@ connect_to() {
 
 connect_hidden() {
   local ssid pw
-  ssid=$(rofi -dmenu -p "Hidden Network SSID" "${ROFI_ARGS[@]}")
+  ssid=$(ask "Hidden network name")
   [[ -z "$ssid" ]] && return
-  pw=$(rofi -dmenu -password -p "Password for \"${ssid}\"" "${ROFI_ARGS[@]}")
-  [[ -z "$pw" ]] && return
-  nmcli device wifi connect "$ssid" password "$pw" hidden yes &>/dev/null &&
+  pw=$(ask "Password (leave empty if open)" -password) || return
+  notify "Connecting" "Looking for ${ssid}..."
+  join "$ssid" "$pw" hidden &&
     notify "Connected" "Now on hidden network ${ssid}." ||
-    notify_err "Failed" "Could not connect to ${ssid}."
+    notify_err "Failed" "Could not connect to ${ssid}. Check the name and password."
 }
 
 # -------------------------------------------------------------
@@ -156,31 +175,29 @@ connect_hidden() {
 main_menu() {
   get_networks
 
-  local toggle_label="󰖪  Disable Wi-Fi"
-  ! wifi_on && toggle_label="󰖩  Enable Wi-Fi"
+  local toggle="󰖪  Turn Wi-Fi off"
+  ! wifi_on && toggle="󰖩  Turn Wi-Fi on"
+  local hidden="󰐕  Hidden network"
+  local rescan="󰑐  Rescan"
 
   local choice
-  choice=$(printf '%s\n' \
-    "$toggle_label" \
-    "󰈀  Connect to Hidden Network" \
-    "󰑐  Rescan Networks" \
-    $(echo -e "$ROFI_LIST") |
-    rofi -dmenu -p "  Wi-Fi" "${ROFI_ARGS[@]}")
+  choice=$(printf '%s\n' "${NETWORKS[@]}" "$hidden" "$rescan" "$toggle" |
+    rofi -dmenu -p "Wi-Fi" "${LIST_ARGS[@]}")
 
   [[ -z "$choice" ]] && exit 0
 
   case "$choice" in
-  *"Wi-Fi"*)
+  "$toggle")
     if wifi_on; then
       nmcli radio wifi off && notify "Wi-Fi Off" "Wireless disabled."
     else
       nmcli radio wifi on && notify "Wi-Fi On" "Scanning for networks..." && sleep 2 && main_menu
     fi
     ;;
-  *Hidden*)
+  "$hidden")
     connect_hidden
     ;;
-  *Rescan*)
+  "$rescan")
     notify "Rescanning" "Refreshing network list..."
     nmcli device wifi rescan &>/dev/null
     sleep 2
@@ -205,7 +222,7 @@ nmcli device wifi rescan &>/dev/null &
 
 if ! wifi_on; then
   choice=$(printf '%s\n' "󰖩  Enable Wi-Fi" "  Cancel" |
-    rofi -dmenu -p "  Wi-Fi is off" "${ROFI_ARGS[@]}")
+    rofi -dmenu -p "  Wi-Fi is off" "${LIST_ARGS[@]}")
   [[ "$choice" == *Enable* ]] && {
     nmcli radio wifi on
     sleep 2

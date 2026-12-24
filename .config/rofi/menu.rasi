@@ -1,0 +1,65 @@
+/* Shared theme for every rofi menu: flat and square, colors from colors.rasi */
+
+@import "colors.rasi"
+
+* {
+
+    font: "JetBrainsMono Nerd Font 9";
+    background-color: transparent;
+    text-color: @fg-alt;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    width: 320px;
+    background-color: @bg;
+}
+
+mainbox {
+    children: [inputbar, listview];
+}
+
+inputbar {
+    children: [prompt, entry];
+    spacing: 12px;
+    padding: 12px 14px;
+    background-color: @bg-alt;
+}
+
+prompt {
+    text-color: @fg-alt;
+}
+
+entry {
+    placeholder: "";
+}
+
+listview {
+    lines: 10;
+    fixed-height: false;
+    scrollbar: false;
+    padding: 4px 0;
+}
+
+element {
+    padding: 6px 14px;
+    spacing: 10px;
+}
+
+element-icon {
+    size: 1.2em;
+    background-color: transparent;
+}
+
+element selected {
+    background-color: @bg-selected;
+    text-color: @bg;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+}

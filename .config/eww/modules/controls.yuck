@@ -2,130 +2,134 @@
 ;;   CONTROL CENTER — Variables
 ;; ============================================================
 
-;; --- Network ---
-(deflisten net_connected
-  `nmcli general status | awk 'NR==2 {print $1}' || true`)
+(defpoll wifi_name :interval "3s" :initial ""
+  `nmcli -t -f TYPE,NAME connection show --active | sed -n 's/^802-11-wireless://p' | head -n1`)
 
-(deflisten net_wifi_enabled
-  `nmcli general status | awk 'NR==2 {print $4}' || true`)
+(defpoll bt_enabled :interval "3s" :initial "false"
+  `bluetoothctl show | grep -q 'Powered: yes' && echo true || echo false`)
 
-(deflisten net_ssid
-  `nmcli connection show --active | awk 'NR==2 {print $1}' || true`)
+(defpoll dnd_enabled :interval "1s" :initial "false"
+  `makoctl mode | grep -qx dnd && echo true || echo false`)
 
-;; --- Bluetooth ---
-(defpoll bt_enabled :interval "5s"
-  `bluetoothctl show | grep -q 'Powered: yes' && echo "true" || echo "false"`)
+(defpoll power_source :interval "5s" :initial "unknown"
+  `tlp-stat -s 2>/dev/null | grep -i "power source" | awk '{print $NF}'`)
 
-;; --- Notifications ---
-(defpoll dnd_enabled :interval "2s"
-  `makoctl mode | grep -q 'dnd' && echo "true" || echo "false"`)
+(defpoll volume :interval "1s" :initial 0 `pamixer --get-volume`)
 
-;; --- Power ---
-(defpoll power_source :interval "5s"
-  `tlp-stat -s 2>/dev/null | grep -i "power source" | awk '{print $NF}' || echo "unknown"`)
+(defpoll brightness :interval "1s" :initial 0
+  `brightnessctl -m | cut -d, -f4 | tr -d %`)
+
+(defpoll data_usage :interval "30s" :initial '{"month":"…","detail":""}'
+  `~/.config/eww/scripts/data_usage.sh`)
+
+(defpoll notifications :interval "2s" :initial "[]"
+  `~/.config/eww/scripts/notifications.sh list`)
 
 
 ;; ============================================================
 ;;   CONTROL CENTER — Widgets
 ;; ============================================================
 
-(defwidget toggle-button [icon name status is_active onclick]
-  (eventbox :width 196 :height 50
-    :style "border: 2px solid #3ddbd9; padding: 10px;"
-    :onclick onclick
-    (box :orientation "horizontal"
-         :halign "start"
-         :space-evenly false
-         :spacing 10
-         :style "padding: 6px;"
-      (button :width 36 :height 36 :halign "start"
-        :style {is_active
-                  ? "border: 2px solid #42ff65; background: transparent; color: white;"
-                  : "border: 2px solid #ee5396; background: transparent; color: white;"}
-        icon)
+(defwidget toggle-button [icon name status is_active onclick ?onrightclick]
+  (eventbox :onclick onclick :onrightclick {onrightclick ?: ""}
+    (box :orientation "horizontal" :space-evenly false :spacing 10
+         :style "border: 2px solid #3ddbd9; padding: 6px;"
+      (box :width 30 :height 30 :space-evenly false :valign "center"
+           :style "border: 2px solid ${is_active ? '#42ff65' : '#ee5396'};"
+        (label :text icon :hexpand true :halign "center"))
       (box :orientation "vertical" :space-evenly false :valign "center"
         (label :text name :halign "start" :style "font-weight: bold;")
-        (label :text status :halign "start")))))
+        (label :text status :halign "start" :limit-width 14 :truncate true)))))
 
-(defwidget disk-row [label used_perc free_gb]
-  (box :width 400
-       :orientation "horizontal"
-       :halign "start"
-       :height 50
-       :space-evenly false
-       :spacing 15
-       :style "border: 2px solid #3ddbd9; padding: 10px;"
-    (box :width 40 :height 40
-         :style "border: 2px solid #3ddbd9;"
-         :halign "center" :valign "center"
-      (label :text label :halign "center" :justify "center"))
-    (box :orientation "vertical" :space-evenly false :valign "center"
-      (progress :value used_perc :width 300)
-      (label :text "${round(free_gb, 1)} GB Free"
-             :halign "end" :style "font-weight: bold;"))))
+(defwidget slider-row [icon value onchange]
+  (box :orientation "horizontal" :space-evenly false :spacing 10
+    (label :text icon :width 20)
+    (scale :class "cc-slider" :hexpand true :min 0 :max 101
+           :value value :onchange onchange)))
 
-(defwidget power-row []
-  (eventbox :width 400 :height 50
-    :style "border: 2px solid #3ddbd9; padding: 10px;"
-    :onclick {power_source == "AC" ? "sudo tlp bat" : "sudo tlp ac"}
-    (box :orientation "horizontal"
-         :halign "start"
-         :space-evenly false
-         :spacing 15
-         :style "padding: 10px;"
-      (button :width 40 :height 40 :halign "start"
-        :style {power_source == "AC"
-                  ? "border: 2px solid #42ff65; background: transparent; color: white;"
-                  : "border: 2px solid #ee5396; background: transparent; color: white;"}
-        {power_source == "AC" ? "󰂄" : "󰁿"})
-      (box :orientation "vertical" :space-evenly false :valign "center"
-        (label :text "Power Profile" :halign "start" :style "font-weight: bold;")
-        (label :text {power_source == "AC" ? "Performance (AC)" : "Battery Saver"}
-               :halign "start")))))
+(defwidget meter [name value css]
+  (box :orientation "vertical" :space-evenly false :spacing 4
+       :style "border: 2px solid #3ddbd9; padding: 6px 10px;"
+    (box :orientation "horizontal" :space-evenly false
+      (label :text name :halign "start" :hexpand true :style "font-weight: bold;")
+      (label :text "${round(value, 0)}%" :halign "end"))
+    (graph :class css :height 40 :hexpand true
+           :value value :min 0 :max 100 :time-range "60s"
+           :thickness 2 :line-style "round")))
+
+(defwidget disk [name path]
+  (box :orientation "horizontal" :space-evenly false :spacing 8
+    (label :text name :style "font-weight: bold;")
+    (progress :class "cc-bar" :hexpand true :valign "center" :value {EWW_DISK[path]["used_perc"]})
+    (label :text "${round((EWW_DISK[path]["total"] - EWW_DISK[path]["used"]) / 1000000000, 1)}G free")))
+
+(defwidget notification [entry]
+  (eventbox :class "cc-note"
+            :onclick "~/.config/eww/scripts/notifications.sh dismiss ${entry.id}"
+            :tooltip "${entry.summary}\n${entry.body}"
+    (box :orientation "horizontal" :space-evenly false :spacing 10
+      (label :text {entry.icon} :width 20
+             :style "color: ${entry.urgent ? '#ee5396' : '#3ddbd9'};")
+      (label :text {entry.summary} :halign "start" :hexpand true :xalign 0
+             :limit-width 40 :truncate true))))
 
 (defwidget control-center []
-  (box :orientation "vertical"
-       :width 400
-       :space-evenly false
-       :spacing 15
-       :style "border: 2px solid #3ddbd9; padding: 20px;"
+  (box :orientation "vertical" :space-evenly false :spacing 8 :width 360
+       :style "border: 2px solid #3ddbd9; padding: 12px;"
 
-    ;; --- Quick Toggles (2-column grid) ---
-    (label :text "Quick Toggles" :halign "start" :style "font-weight: bold;")
-    (box :orientation "vertical" :spacing 8
-      (box :orientation "horizontal" :spacing 8 :halign "start"
-        (toggle-button
-          :onclick "~/.config/eww/scripts/wifi_rofi.sh"
-          :icon "󰖩"
-          :name "Wi-Fi"
-          :status {net_connected == "connected" ? net_ssid : "Disabled"}
-          :is_active {net_wifi_enabled == "enabled"})
-        (toggle-button
-          :onclick {bt_enabled == "true" ? "bluetoothctl power off" : "bluetoothctl power on"}
-          :icon "󰂯"
-          :name "Bluetooth"
-          :status {bt_enabled == "true" ? "On" : "Off"}
-          :is_active {bt_enabled == "true"}))
-      (box :orientation "horizontal" :spacing 8 :halign "start"
-        (toggle-button
-          :onclick "makoctl mode -t dnd"
-          :icon ""
-          :name "Do Not Disturb"
-          :status {dnd_enabled == "true" ? "On" : "Off"}
-          :is_active {dnd_enabled == "true"})))
+    (box :orientation "horizontal" :spacing 8
+      (toggle-button :icon "󰖩" :name "Wi-Fi"
+        :status {wifi_name != "" ? wifi_name : "Disabled"}
+        :is_active {wifi_name != ""}
+        :onclick "~/.config/eww/scripts/wifi_rofi.sh &")
+      (toggle-button :icon "󰂯" :name "Bluetooth"
+        :status {bt_enabled == "true" ? "On" : "Off"}
+        :is_active {bt_enabled == "true"}
+        :onclick {bt_enabled == "true" ? "bluetoothctl power off" : "bluetoothctl power on"}
+        :onrightclick "~/.local/share/eww/eww close control_center; ~/.config/eww/scripts/bt_rofi.sh &"))
+    (box :orientation "horizontal" :spacing 8
+      (toggle-button :icon {dnd_enabled == "true" ? "󰂛" : "󰂚"} :name "Silent"
+        :status {dnd_enabled == "true" ? "On" : "Off"}
+        :is_active {dnd_enabled == "true"}
+        :onclick "makoctl mode -t dnd; pkill -RTMIN+2 -x waybar")
+      (toggle-button :icon {power_source == "AC" ? "󰂄" : "󰁿"} :name "Power"
+        :status {power_source == "AC" ? "Performance" : "Saver"}
+        :is_active {power_source == "AC"}
+        :onclick {power_source == "AC" ? "sudo -n tlp bat" : "sudo -n tlp ac"}))
 
-    ;; --- Power ---
-    (label :text "Power" :halign "start" :style "font-weight: bold;")
-    (power-row)
+    (box :orientation "vertical" :space-evenly false
+         :style "border: 2px solid #3ddbd9; padding: 2px 10px;"
+      (slider-row :icon "󰕾" :value volume
+                  :onchange "pamixer --set-volume $(printf '%.0f' {})")
+      (slider-row :icon "󰃠" :value brightness
+                  :onchange "brightnessctl -q set $(printf '%.0f' {})%"))
 
-    ;; --- Storage ---
-    (label :text "Storage" :halign "start" :style "font-weight: bold;")
-    (box :orientation "vertical" :valign "start" :spacing 8
-      (disk-row
-        :label "ROOT"
-        :used_perc {EWW_DISK["/"]["used_perc"]}
-        :free_gb {(EWW_DISK["/"]["total"] - EWW_DISK["/"]["used"]) / 1000000000})
-      (disk-row
-        :label "HOME"
-        :used_perc {EWW_DISK["/home"]["used_perc"]}
-        :free_gb {(EWW_DISK["/home"]["total"] - EWW_DISK["/home"]["used"]) / 1000000000}))))
+    (box :orientation "vertical" :space-evenly false :spacing 4
+         :style "border: 2px solid #3ddbd9; padding: 8px 10px;"
+      (box :orientation "horizontal" :space-evenly false
+        (label :text "Notifications" :halign "start" :hexpand true :style "font-weight: bold;")
+        (button :class "cc-clear" :halign "end"
+                :onclick "~/.config/eww/scripts/notifications.sh clear"
+                "Clear"))
+      (scroll :vscroll true :hscroll false :height 96
+        (box :orientation "vertical" :space-evenly false :valign "start"
+          (label :text "Nothing new" :halign "start"
+                 :visible {arraylength(notifications) == 0})
+          (for entry in notifications
+            (notification :entry entry)))))
+
+    (box :orientation "horizontal" :spacing 8
+      (meter :name "CPU" :value {EWW_CPU["avg"]} :css "cc-cpu")
+      (meter :name "RAM" :value {EWW_RAM["used_mem_perc"]} :css "cc-ram"))
+
+    (box :orientation "vertical" :space-evenly false :spacing 2
+         :style "border: 2px solid #3ddbd9; padding: 6px 10px;"
+      (box :orientation "horizontal" :space-evenly false
+        (label :text "Data this month" :halign "start" :hexpand true :style "font-weight: bold;")
+        (label :text {data_usage.month} :halign "end" :style "color: #3ddbd9; font-weight: bold;"))
+      (label :text {data_usage.detail} :halign "start" :visible {data_usage.detail != ""}))
+
+    (box :orientation "horizontal" :spacing 16
+         :style "border: 2px solid #3ddbd9; padding: 6px 10px;"
+      (disk :name "ROOT" :path "/")
+      (disk :name "HOME" :path "/home"))))

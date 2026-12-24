@@ -12,6 +12,7 @@ font=JetBrainsMono Nerd Font 8
 width=300
 height=200
 anchor=top-right
+max-history=50
 layer=overlay
 output=*
 
@@ -27,10 +28,16 @@ text-color=#ffffff
 border-color=#3ddbd9
 default-timeout=5000
 
-[urgency=high]
+[urgency=critical]
 background-color=#1d1d1d
 text-color=#ffffff
 border-color=#3ddbd9
 default-timeout=0
 
 
+
+[mode=dnd]
+invisible=1
+
+[mode=dnd urgency=critical]
+invisible=0

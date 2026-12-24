@@ -1,138 +1,25 @@
 # Rofi Configuration
 
-Application launcher and menu system.
+Application launcher and menus. They all share one theme.
 
-## Usage
+## Theme
 
-### Application Launcher
-```bash
-rofi -show drun
-```
+- `menu.rasi` - layout used by every menu (set as the default in `config.rasi`)
+- `colors.rasi` - colors
 
-**Keybinding:** `Mod+d` (in Sway)
+## Menus
 
-### Window Switcher
-```bash
-rofi -show window
-```
-
-### Run Command
-```bash
-rofi -show run
-```
-
-## Custom Scripts
-
-### Restart Rice Menu (`scripts/restart-rice-menu.sh`)
-Menu to restart various components of the rice.
-
-**Options:**
-- Restart Waybar
-- Restart Eww
-- Restart Mako
-- Reload Sway config
-- Restart all
-
-**Usage:**
-```bash
-~/.config/rofi/scripts/restart-rice-menu.sh
-```
-
-## Themes
-
-Rofi themes are located in the rofi config directory.
-
-### Change Theme
-Edit `config.rasi`:
-```
-@theme "theme-name"
-```
-
-### Available Themes
-List themes:
-```bash
-rofi-theme-selector
-```
-
-## Customization
-
-### Window Size
-```
-configuration {
-  width: 600;
-  lines: 10;
-}
-```
-
-### Font
-```
-configuration {
-  font: "JetBrainsMono Nerd Font 10";
-}
-```
-
-### Colors
-Modify theme file or create custom theme in `~/.config/rofi/themes/`.
-
-## Integration
-
-### Wi-Fi Manager
-The eww control center uses rofi for Wi-Fi network selection.
-
-**Script:** `.config/eww/scripts/wifi_rofi.sh`
-
-**Features:**
-- Network list with signal strength
-- Security type indicators
-- Connect/disconnect/forget
-- Hidden network support
-
-## Troubleshooting
-
-### Rofi not showing
-```bash
-# Test rofi
-rofi -show drun
-
-# Check for errors
-rofi -show drun -no-lazy-grab -show-icons
-```
-
-### Theme not loading
-```bash
-# Validate config
-rofi -dump-config
-
-# Reset to default
-rm ~/.config/rofi/config.rasi
-```
-
-### Icons not showing
-Install icon theme:
-```bash
-sudo pacman -S papirus-icon-theme
-```
+| Menu | Open with | Script |
+|------|-----------|--------|
+| App launcher | `Mod+p` | built into rofi |
+| Wi-Fi, including hidden networks | `Mod+n` or click the network block | `.config/eww/scripts/wifi_rofi.sh` |
+| Bluetooth | `Mod+b` or click the Bluetooth icon | `.config/eww/scripts/bt_rofi.sh` |
+| Power | `Alt+F4` or click the power button | `.config/waybar/scripts/powermenu.sh` |
+| VPN | click the VPN block | `.local/bin/startvpn` |
+| Reload components | `Mod+Shift+r` | `.config/rofi/scripts/restart-rice-menu.sh` |
 
 ## Dependencies
 
-```bash
-# Core
-rofi
-
-# For icons
-papirus-icon-theme
-
-# Fonts
-ttf-jetbrains-mono-nerd
 ```
-
-## Tips
-
-### Fuzzy Search
-Rofi supports fuzzy matching by default. Type partial matches to filter.
-
-### Multi-select
-Use `Shift+Enter` to keep rofi open after selection (in some modes).
-
-### Custom Modi
-You can create custom rofi modi (modes) with scripts. See `scripts/` for examples.
+rofi networkmanager bluez-utils papirus-icon-theme ttf-jetbrains-mono-nerd
+```

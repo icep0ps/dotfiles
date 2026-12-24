@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A card like the eww music widget: square icon on the left, then the clock
+     and password field.
+     gtklock needs every id below to exist, including the hidden ones. -->
+<interface>
+  <requires lib="gtk+" version="3.0"/>
+  <object class="GtkBox" id="window-box">
+    <property name="name">window-box</property>
+    <property name="visible">True</property>
+    <property name="orientation">horizontal</property>
+    <property name="spacing">12</property>
+    <property name="halign">center</property>
+    <property name="valign">center</property>
+    <property name="width-request">270</property>
+    <child>
+      <object class="GtkLabel" id="lock-icon">
+        <property name="name">lock-icon</property>
+        <property name="visible">True</property>
+        <property name="label">&#xF033E;</property>
+        <property name="width-request">70</property>
+        <property name="height-request">70</property>
+        <property name="valign">center</property>
+      </object>
+    </child>
+    <child>
+     <object class="GtkBox" id="details-box">
+      <property name="visible">True</property>
+      <property name="orientation">vertical</property>
+      <property name="spacing">4</property>
+      <property name="hexpand">True</property>
+      <property name="valign">center</property>
+    <child>
+      <object class="GtkBox" id="info-box">
+        <property name="name">info-box</property>
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+        <child>
+          <object class="GtkBox" id="time-box">
+            <property name="name">time-box</property>
+            <property name="visible">True</property>
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkLabel" id="clock-label">
+                <property name="name">clock-label</property>
+                <property name="halign">start</property>
+                <property name="visible">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="date-label">
+                <property name="name">date-label</property>
+                <property name="halign">start</property>
+                <property name="visible">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkRevealer" id="body-revealer">
+        <property name="name">body-revealer</property>
+        <property name="visible">True</property>
+        <property name="reveal-child">True</property>
+        <property name="transition-type">none</property>
+        <child>
+          <object class="GtkGrid" id="body-grid">
+            <property name="name">body-grid</property>
+            <property name="visible">True</property>
+            <property name="row-spacing">4</property>
+            <child>
+              <object class="GtkProgressBar" id="typing-bar">
+                <property name="name">typing-bar</property>
+                <property name="visible">True</property>
+                <property name="valign">center</property>
+                <property name="pulse-step">0.17</property>
+              </object>
+              <packing><property name="left-attach">0</property><property name="top-attach">0</property></packing>
+            </child>
+            <child>
+              <object class="GtkEntry" id="input-field">
+                <property name="name">input-field</property>
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="visibility">False</property>
+                <property name="caps-lock-warning">False</property>
+                <property name="input-purpose">password</property>
+                <property name="has-frame">False</property>
+                <property name="invisible-char">0</property>
+                <property name="opacity">0</property>
+                <!-- each keystroke moves the block in typing-bar; nothing shows what was typed -->
+                <signal name="changed" handler="gtk_progress_bar_pulse" object="typing-bar" swapped="yes"/>
+                <signal name="activate" handler="window_pw_check"/>
+              </object>
+              <packing><property name="left-attach">0</property><property name="top-attach">0</property></packing>
+            </child>
+            <child>
+              <object class="GtkRevealer" id="message-revealer">
+                <property name="name">message-revealer</property>
+                <property name="no-show-all">True</property>
+                <child>
+                  <object class="GtkScrolledWindow" id="message-scrolled-window">
+                    <property name="name">message-scrolled-window</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkViewport">
+                        <property name="visible">True</property>
+                        <child>
+                          <object class="GtkBox" id="message-box">
+                            <property name="name">message-box</property>
+                            <property name="visible">True</property>
+                            <property name="orientation">vertical</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+              <packing><property name="left-attach">0</property><property name="top-attach">1</property></packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="error-label">
+                <property name="name">error-label</property>
+                <property name="no-show-all">True</property>
+                <property name="label">Wrong password</property>
+              </object>
+              <packing><property name="left-attach">0</property><property name="top-attach">2</property></packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="warning-label">
+                <property name="name">warning-label</property>
+                <property name="no-show-all">True</property>
+                <property name="label">Caps Lock is on</property>
+              </object>
+              <packing><property name="left-attach">0</property><property name="top-attach">3</property></packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="input-label">
+                <property name="name">input-label</property>
+                <property name="no-show-all">True</property>
+              </object>
+              <packing><property name="left-attach">0</property><property name="top-attach">4</property></packing>
+            </child>
+            <child>
+              <object class="GtkButton" id="unlock-button">
+                <property name="name">unlock-button</property>
+                <property name="no-show-all">True</property>
+              </object>
+              <packing><property name="left-attach">0</property><property name="top-attach">5</property></packing>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+     </object>
+    </child>
+  </object>
+</interface>

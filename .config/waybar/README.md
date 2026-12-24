@@ -14,17 +14,20 @@ Status bar for Sway with custom modules and styling.
 ### Right Section
 - **Microphone** - Mic status (muted/active/idle)
 - **Pulseaudio** - Volume control with click to mute
-- **Network** - Wi-Fi/Ethernet status
+- **Network** - Wi-Fi/Ethernet status, click for the Wi-Fi menu
+- **Bluetooth** - Connected device, click for the Bluetooth menu
+- **Notifications** - Bell that opens the control center 
 - **Memory** - RAM usage
 - **Battery** - Battery level and charging status
-- **Clock** - Date and time
+- **Clock** - Date and time, hover for a calendar
+- **Tray** and **Power** - System tray and power menu
 
 ## Module Details
 
 ### Spotify (`custom/spotify`)
 Shows currently playing track from spotify_player or Spotify API.
 
-**Script:** `.config/polybar/scripts/spotify-playerctl.sh`
+**Script:** `.config/waybar/scripts/spotify-playerctl.sh`
 
 **Click action:** Opens eww music widget
 
@@ -60,7 +63,7 @@ Shows battery percentage and charging status.
 - Discharging: ` 75%`
 - Full: ` 100%`
 
-**Warning:** Shows notification at 20% and 10%
+**Low battery:** The module turns amber at 20% and red at 10% while not charging.
 
 ## Customization
 
@@ -69,7 +72,7 @@ Edit `config.jsonc`:
 ```json
 "modules-left": ["sway/workspaces"],
 "modules-center": ["custom/spotify", "custom/nordvpn"],
-"modules-right": ["custom/mic", "pulseaudio", "network", "memory", "battery", "clock"]
+"modules-right": ["pulseaudio", "custom/mic", "battery", "network", "bluetooth", "memory", "clock", "tray", "custom/power"]
 ```
 
 ### Modify Update Intervals
@@ -126,7 +129,7 @@ killall waybar && waybar &
 ### Spotify module shows [OFF] but music is playing
 1. Verify spotify_player is running: `playerctl status --player=spotify_player`
 2. Check Spotify API credentials: `cat ~/.config/eww/spotify.env`
-3. Test script: `~/.config/polybar/scripts/spotify-playerctl.sh`
+3. Test script: `~/.config/waybar/scripts/spotify-playerctl.sh`
 
 ### Icons not showing
 Install Nerd Font:

@@ -26,6 +26,7 @@ eww close music  # Hide widget
 
 **Keybinding (Sway):**
 ```
+# Click the Spotify module in Waybar, or bind a key:
 bindsym $mod+m exec ~/.config/waybar/scripts/open_spotify_widget.sh
 ```
 
@@ -68,9 +69,11 @@ Rofi-based Wi-Fi manager with connect/disconnect/forget functionality.
 **Features:**
 - Signal strength indicators
 - Security type icons (WPA, WEP, Open)
-- 2.4GHz/5GHz band display
 - Hidden network support
 - IP address display
+
+### `bt_rofi.sh`
+Rofi-based Bluetooth manager: pair, connect, disconnect and forget.
 
 ### `spotify_auth_setup.sh`
 Interactive setup for Spotify API credentials.
@@ -92,7 +95,7 @@ Edit `modules/music.yuck`:
 ```
 
 ### Styling
-Widget styles are defined in `eww.scss`. Modify colors, fonts, spacing there.
+Widget styles are defined in `eww.css`. Modify colors, fonts, spacing there.
 
 ## Troubleshooting
 

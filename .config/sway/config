@@ -1,3 +1,5 @@
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+exec systemctl --user start xdg-desktop-portal xdg-desktop-portal-wlr
 # Sway config (converted from i3)
 # See `man 5 sway` and https://github.com/swaywm/sway/wiki for details
 
@@ -42,7 +44,13 @@ bindsym $mod+Return exec kitty # replace with your preferred terminal (e.g., kit
 bindsym $mod+Shift+q kill
 
 # App launchers
-bindsym $mod+p exec "rofi -show drun"
+bindsym $mod+p exec "rofi -show drun -show-icons"
+
+# Bluetooth menu
+bindsym $mod+b exec "${HOME}/.config/eww/scripts/bt_rofi.sh"
+
+# Wi-Fi menu
+bindsym $mod+n exec "${HOME}/.config/eww/scripts/wifi_rofi.sh"
 
 # Open power menue
 bindsym Mod1+F4 exec "${HOME}/.config/waybar/scripts/powermenu.sh"
@@ -185,7 +193,7 @@ bindsym Print exec ~/.config/sway/screenshot.sh
 bindsym $mod+Print exec grimshot copy active
 
 # Lock screen
-bindsym $mod+ctrl+l exec swaylock
+bindsym $mod+ctrl+l exec ~/.config/sway/lock.sh
 
 # See Systemd and dbus activation environments:(https://github.com/swaywm/sway/wiki#systemd-and-dbus-activation-environments)
 exec systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP SWAYSOCK I3SOCK XCURSOR_SIZE XCURSOR_THEME
@@ -207,8 +215,13 @@ exec udiskie --automount --notify --smart-tray
 
 # Sway automate locking after a period of inactivity
 exec swayidle -w \
-     timeout 300 'swaylock -f --grace 10 --fade-in 8' \
+     timeout 300 '~/.config/sway/lock.sh' \
      timeout 600 'swaymsg "output * power off"' \
      resume 'swaymsg "output * power on"' \
-     before-sleep 'swaylock -f --grace 0 --fade-in 0'
+     before-sleep '~/.config/sway/lock.sh'
 
+
+
+# Waydroid window resize
+for_window [title="Waydroid"] floating enable
+for_window [title="Waydroid"] resize set 320 693

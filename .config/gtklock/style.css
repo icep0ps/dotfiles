@@ -1,0 +1,83 @@
+/* Same look as the eww widgets */
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+window {
+  background-color: #1a1a1a;
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+}
+
+#window-box {
+  margin-left: 200px; /* off centre, clear of the artwork */
+  background: transparent;
+  border: none;
+  padding: 8px;
+}
+
+#lock-icon {
+  border: 2px solid #3ddbd9;
+  color: #3ddbd9;
+  font-size: 26px;
+}
+
+/* matches the "2B" title on the wallpaper: thin Mincho serif, pale blue.
+   IPAPMincho comes from the otf-ipafont package. */
+#clock-label {
+  font-family: "IPAPMincho", "Times New Roman";
+  font-size: 36px;
+  font-weight: normal;
+  letter-spacing: 6px;
+  color: #c0d4dd;
+  text-shadow: 0 1px #87bce4;
+}
+
+#date-label {
+  font-size: 10px;
+  color: #9a9a9a;
+}
+
+/* The password field is invisible. A teal block hops along this track
+   with every keystroke, like the old ring lighting up. */
+#input-field {
+  background: transparent;
+  border: none;
+  min-height: 10px;
+}
+
+window #typing-bar trough,
+window #typing-bar > trough {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  min-height: 6px;
+  min-width: 140px;
+}
+
+window #typing-bar progress,
+window #typing-bar > trough > progress {
+  background-color: #3ddbd9;
+  background-image: none;
+  border: none;
+  min-height: 6px;
+}
+
+#error-label {
+  color: #ee5396;
+  font-size: 11px;
+}
+
+#warning-label {
+  color: #3ddbd9;
+  font-size: 11px;
+}
+
+#input-field selection {
+  background: transparent;
+  color: #3ddbd9;
+}

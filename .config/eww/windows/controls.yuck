@@ -2,8 +2,8 @@
   :monitor 0
   :geometry (geometry :x "0%"
                       :y "10px"
-                      :width "430px"
-                      :height "520px"
+                      :width "380px"
+                      :height "10px"
                       :anchor "top right")
   :stacking "fg"
   :windowtype "dialog"

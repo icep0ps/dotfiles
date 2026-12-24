@@ -52,7 +52,7 @@ check "Waybar installed" "command -v waybar" "sudo pacman -S waybar"
 check "Eww installed" "command -v eww" "yay -S eww"
 check "Rofi installed" "command -v rofi" "sudo pacman -S rofi"
 check "Mako installed" "command -v mako" "sudo pacman -S mako"
-check "Foot terminal installed" "command -v foot" "sudo pacman -S foot"
+check "Kitty terminal installed" "command -v kitty" "sudo pacman -S kitty"
 
 # Music Widget Dependencies
 section "Music Widget Dependencies"
@@ -117,6 +117,7 @@ check "Spotify unified script" "[[ -x $CONFIG_DIR/eww/scripts/spotify_unified.sh
 check "Music progress script" "[[ -x $CONFIG_DIR/eww/scripts/get_music_progress.sh ]]"
 check "Album art script" "[[ -x $CONFIG_DIR/eww/scripts/getImage.sh ]]"
 check "Wi-Fi rofi script" "[[ -x $CONFIG_DIR/eww/scripts/wifi_rofi.sh ]]"
+check "Bluetooth rofi script" "[[ -x $CONFIG_DIR/eww/scripts/bt_rofi.sh ]]"
 check "Screenshot script" "[[ -x $CONFIG_DIR/sway/screenshot.sh ]]"
 
 # Runtime Checks

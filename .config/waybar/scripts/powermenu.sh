@@ -3,11 +3,11 @@
 entries="󰌾 Lock\n󰒲 Suspend\n󰜉 Reboot\n󰐥 Shutdown"
 
 choice=$(printf "$entries" | rofi -dmenu -i \
-  -theme "$HOME/.config/rofi/powermenu.rasi" \
+  -theme-str 'window {width: 320px;}' \
   -p "Power")
 
 case "$choice" in
-  *Lock*)     swaylock ;;
+  *Lock*)     "$HOME/.config/sway/lock.sh" ;;
   *Suspend*)  systemctl suspend ;;
   *Reboot*)   systemctl reboot ;;
   *Shutdown*) systemctl poweroff ;;

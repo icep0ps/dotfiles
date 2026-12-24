@@ -11,7 +11,7 @@ Configuration files for my Arch Linux / Sway setup.
 | Widgets         | Eww                         |
 | Notifications   | Mako                        |
 | Launcher        | Rofi                        |
-| Terminal        | Foot                        |
+| Terminal        | Kitty                       |
 | Editor          | Neovim                      |
 | Shell           | Zsh                         |
 
@@ -19,7 +19,7 @@ Configuration files for my Arch Linux / Sway setup.
 
 - **Eww widgets**: Multi-device music player (Spotify via playerctl + Web API), control center with Wi-Fi, Bluetooth, DND, power profile, and disk usage
 - **Waybar**: Workspace indicator, mic status, battery, network, memory, VPN status, Spotify integration
-- **Rofi-based Wi-Fi manager**: Signal strength, security icons, connect/disconnect/forget support
+- **Rofi menus**: One shared theme for apps, Wi-Fi (including hidden networks), Bluetooth, VPN and power
 - **Screenshot tool**: Region select with slurp, auto-saved and copied to clipboard
 - **Power notifications**: Battery alerts via Mako on AC plug/unplug
 
@@ -41,9 +41,10 @@ Validate your setup and check for missing dependencies:
 ## Dependencies
 
 ```
-sway swaybg autotiling foot rofi mako eww waybar
+sway swaybg swaylock swayidle autotiling kitty rofi mako eww waybar
+gtklock imagemagick otf-ipafont vnstat bluez-utils
 playerctl spotify-player grim slurp wl-copy
-nmcli bluetoothctl pactl tlp libnotify curl jq
+nmcli bluetoothctl pactl pamixer brightnessctl tlp libnotify curl jq
 ttf-jetbrains-mono-nerd
 ```
 
