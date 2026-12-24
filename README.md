@@ -88,6 +88,6 @@ To enable Spotify playback from any device (phone, web, etc.):
 |---|---|
 | ![Lock screen](screenshots/lock.png) | ![Wi-Fi menu](screenshots/wifi-menu.png) |
 
-| btop | Neovim |
-|---|---|
-| ![btop](screenshots/btop.png) | ![Neovim](screenshots/neovim.png) |
+| btop |
+|---|
+| ![btop](screenshots/btop.png) |
