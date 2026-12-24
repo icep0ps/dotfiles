@@ -88,6 +88,6 @@ To enable Spotify playback from any device (phone, web, etc.):
 |---|---|
 | ![Lock screen](screenshots/lock.png) | ![Wi-Fi menu](screenshots/wifi-menu.png) |
 
-| btop |
-|---|
-| ![btop](screenshots/btop.png) |
+| Spotify player | btop |
+|---|---|
+| ![Spotify player](screenshots/spotify.png) | ![btop](screenshots/btop.png) |
