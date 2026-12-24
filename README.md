@@ -80,6 +80,14 @@ To enable Spotify playback from any device (phone, web, etc.):
 
 ## Screenshots
 
-![Home](screenshots/1.png)
-![Terminals](screenshots/2.png)
-![Neovim](screenshots/3.png)
+| Desktop | Control center |
+|---|---|
+| ![Desktop](screenshots/desktop.png) | ![Control center](screenshots/control-center.png) |
+
+| Lock screen | Wi-Fi menu |
+|---|---|
+| ![Lock screen](screenshots/lock.png) | ![Wi-Fi menu](screenshots/wifi-menu.png) |
+
+| btop | Neovim |
+|---|---|
+| ![btop](screenshots/btop.png) | ![Neovim](screenshots/neovim.png) |
