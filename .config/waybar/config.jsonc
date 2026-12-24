@@ -42,7 +42,7 @@
     "interval": 10,
   },
   "memory": {
-    "format": "  {used} MiB",
+    "format": "  {used:0.1f} GiB",
     "interval": 3,
   },
   "clock": {
