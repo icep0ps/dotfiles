@@ -58,9 +58,8 @@ progressbar > trough > progress {
 /* ============================================================
    CONTROL CENTER
    ============================================================ */
-.cc-clear { border: none; padding: 0; box-shadow: none; color: #3ddbd9; }
-.cc-note { padding: 3px 0; }
-.cc-note:hover { background: rgba(61, 219, 217, 0.15); }
+.cc-tab { border: none; padding: 0; box-shadow: none; background: transparent; color: #777777; }
+.cc-tab-on { color: #3ddbd9; }
 .cc-slider trough { min-height: 8px; border: none; border-radius: 0; }
 .cc-slider highlight { background: #3ddbd9; border: none; border-radius: 0; }
 .cc-slider slider { min-width: 4px; min-height: 12px; background: white; border: none; border-radius: 0; box-shadow: none; }

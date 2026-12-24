@@ -22,8 +22,11 @@
 (defpoll data_usage :interval "30s" :initial '{"month":"…","detail":""}'
   `~/.config/eww/scripts/data_usage.sh`)
 
-(defpoll notifications :interval "2s" :initial "[]"
-  `~/.config/eww/scripts/notifications.sh list`)
+(defpoll disk_dirs :interval "10s"
+  :initial '{"home":{"image":"","items":[]},"root":{"image":"","items":[]}}'
+  `~/.config/eww/scripts/disk_chart.py`)
+
+(defvar disk_view "home")
 
 
 ;; ============================================================
@@ -63,15 +66,25 @@
     (progress :class "cc-bar" :hexpand true :valign "center" :value {EWW_DISK[path]["used_perc"]})
     (label :text "${round((EWW_DISK[path]["total"] - EWW_DISK[path]["used"]) / 1000000000, 1)}G free")))
 
-(defwidget notification [entry]
-  (eventbox :class "cc-note"
-            :onclick "~/.config/eww/scripts/notifications.sh dismiss ${entry.id}"
-            :tooltip "${entry.summary}\n${entry.body}"
-    (box :orientation "horizontal" :space-evenly false :spacing 10
-      (label :text {entry.icon} :width 20
-             :style "color: ${entry.urgent ? '#ee5396' : '#3ddbd9'};")
-      (label :text {entry.summary} :halign "start" :hexpand true :xalign 0
-             :limit-width 40 :truncate true))))
+(defwidget view-button [name view]
+  (button :class {disk_view == view ? "cc-tab cc-tab-on" : "cc-tab"}
+          :onclick "~/.local/share/eww/eww update disk_view=${view}"
+          name))
+
+(defwidget disk-chart [chart]
+  (box :orientation "horizontal" :space-evenly false :spacing 14
+    (label :text "Measuring folders, about 2 min…" :visible {chart.image == ""})
+    (box :visible {chart.image != ""}
+      ; only create the image once there is a file to open
+      (for path in {jq(chart, "[.image | select(. != \"\")]")}
+        (image :path path :image-width 96 :image-height 96)))
+    (box :orientation "vertical" :space-evenly false :valign "center" :hexpand true
+      (for item in {chart.items}
+        (box :orientation "horizontal" :space-evenly false :spacing 8
+          (label :text "■" :style "color: ${item.color};")
+          (label :text {item.name} :halign "start" :hexpand true :xalign 0
+                 :limit-width 18 :truncate true)
+          (label :text {item.size} :halign "end"))))))
 
 (defwidget control-center []
   (box :orientation "vertical" :space-evenly false :spacing 8 :width 360
@@ -106,17 +119,11 @@
 
     (box :orientation "vertical" :space-evenly false :spacing 4
          :style "border: 2px solid #3ddbd9; padding: 8px 10px;"
-      (box :orientation "horizontal" :space-evenly false
-        (label :text "Notifications" :halign "start" :hexpand true :style "font-weight: bold;")
-        (button :class "cc-clear" :halign "end"
-                :onclick "~/.config/eww/scripts/notifications.sh clear"
-                "Clear"))
-      (scroll :vscroll true :hscroll false :height 96
-        (box :orientation "vertical" :space-evenly false :valign "start"
-          (label :text "Nothing new" :halign "start"
-                 :visible {arraylength(notifications) == 0})
-          (for entry in notifications
-            (notification :entry entry)))))
+      (box :orientation "horizontal" :space-evenly false :spacing 8
+        (label :text "Disk usage" :halign "start" :hexpand true :style "font-weight: bold;")
+        (view-button :name "HOME" :view "home")
+        (view-button :name "ROOT" :view "root"))
+      (disk-chart :chart {disk_view == "home" ? disk_dirs.home : disk_dirs.root}))
 
     (box :orientation "horizontal" :spacing 8
       (meter :name "CPU" :value {EWW_CPU["avg"]} :css "cc-cpu")

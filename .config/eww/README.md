@@ -31,7 +31,10 @@ bindsym $mod+m exec ~/.config/waybar/scripts/open_spotify_widget.sh
 ```
 
 ### Control Center (`control_center`)
+
 System controls panel with Wi-Fi, Bluetooth, DND, power profiles, and disk usage.
+
+Includes a pie chart of the folders using the most space (HOME / ROOT tabs), from `scripts/disk_chart.py`. Sizes are measured in the background and refreshed hourly.
 
 **Features:**
 - Wi-Fi manager with network list
