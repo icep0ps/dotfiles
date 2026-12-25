@@ -138,6 +138,12 @@ window#waybar {
   color: @active_workspace_text;
 }
 
+/* level-1 is the plain .new teal */
+#custom-notifications.new.level-2 { background: #52bdf0; }
+#custom-notifications.new.level-3 { background: #8aa4ff; }
+#custom-notifications.new.level-4 { background: #be95ff; }
+#custom-notifications.new.level-5 { background: #ee5396; }
+
 #custom-notifications.dnd {
   color: @empty_workspace_text;
 }

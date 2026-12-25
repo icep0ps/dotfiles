@@ -45,11 +45,17 @@ bar)
   else
     icon="󰂚" class="on"
   fi
-  if [[ "$count" -gt 0 ]]; then
-    icon="$icon $count"
-    [[ "$class" == on ]] && class="new" # silent mode stays dim
+  # a badge on the bell instead of a number; silent mode keeps its own dim icon
+  if [[ "$count" -gt 0 && "$class" == on ]]; then
+    icon="󱅫" class="new"
+    # badge colour warms from teal to magenta as they pile up
+    if ((count >= 15)); then level=5
+    elif ((count >= 10)); then level=4
+    elif ((count >= 7)); then level=3
+    elif ((count >= 4)); then level=2
+    else level=1; fi
   fi
-  printf '{"text":"%s","class":"%s"}\n' "$icon" "$class"
+  printf '{"text":"%s","class":["%s","level-%s"]}\n' "$icon" "$class" "${level:-0}"
   ;;
 dismiss)
   makoctl dismiss -n "$2" -h 2>/dev/null

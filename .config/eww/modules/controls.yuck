@@ -29,6 +29,10 @@
 (defvar disk_view "home")
 
 
+(defpoll notifications :interval "2s" :initial "[]"
+  `~/.config/eww/scripts/notifications.sh list`)
+
+
 ;; ============================================================
 ;;   CONTROL CENTER — Widgets
 ;; ============================================================
@@ -74,10 +78,10 @@
 (defwidget disk-chart [chart]
   (box :orientation "horizontal" :space-evenly false :spacing 14
     (label :text "Measuring folders, about 2 min…" :visible {chart.image == ""})
-    (box :visible {chart.image != ""}
+    (box :visible {chart.image != ""} :width 96 :height 96
       ; only create the image once there is a file to open
       (for path in {jq(chart, "[.image | select(. != \"\")]")}
-        (image :path path :image-width 96 :image-height 96)))
+        (image :path path :image-width 96 :image-height 96 :width 96 :height 96)))
     (box :orientation "vertical" :space-evenly false :valign "center" :hexpand true
       (for item in {chart.items}
         (box :orientation "horizontal" :space-evenly false :spacing 8
@@ -85,6 +89,31 @@
           (label :text {item.name} :halign "start" :hexpand true :xalign 0
                  :limit-width 18 :truncate true)
           (label :text {item.size} :halign "end"))))))
+
+(defwidget notification [entry]
+  (eventbox :class "cc-note"
+            :onclick "~/.config/eww/scripts/notifications.sh dismiss ${entry.id}"
+            :tooltip "${entry.summary}\n${entry.body}"
+    (box :orientation "horizontal" :space-evenly false :spacing 8
+      (label :text {entry.icon} :width 16 :class {entry.urgent ? "cc-urgent" : "cc-icon"})
+      (label :text {replace(entry.summary, "^Claude Code · ", "")}
+             :halign "start" :hexpand true :xalign 0 :limit-width 36 :truncate true))))
+
+; newest two only; click one to dismiss it and the next moves up
+(defwidget notification-strip []
+  (box :orientation "vertical" :space-evenly false :spacing 4
+       :visible {arraylength(notifications) > 0}
+       :style "border: 2px solid #3ddbd9; padding: 8px 10px;"
+    (box :orientation "horizontal" :space-evenly false
+      (label :class "cc-muted" :halign "start" :hexpand true :xalign 0
+             :text {arraylength(notifications) > 9 ? "9+ notifications"
+                    : arraylength(notifications) == 1 ? "1 notification"
+                    : "${arraylength(notifications)} notifications"})
+      (button :class "cc-action"
+              :onclick "~/.config/eww/scripts/notifications.sh clear"
+              "clear"))
+    (for entry in {jq(notifications, ".[:2]")}
+      (notification :entry entry))))
 
 (defwidget control-center []
   (box :orientation "vertical" :space-evenly false :spacing 8 :width 360
@@ -117,12 +146,17 @@
       (slider-row :icon "󰃠" :value brightness
                   :onchange "brightnessctl -q set $(printf '%.0f' {})%"))
 
+    (notification-strip)
+
     (box :orientation "vertical" :space-evenly false :spacing 4
          :style "border: 2px solid #3ddbd9; padding: 8px 10px;"
       (box :orientation "horizontal" :space-evenly false :spacing 8
         (label :text "Disk usage" :halign "start" :hexpand true :style "font-weight: bold;")
         (view-button :name "HOME" :view "home")
-        (view-button :name "ROOT" :view "root"))
+        (view-button :name "ROOT" :view "root")
+        (button :class "cc-action cc-clean"
+                :onclick "~/.local/share/eww/eww close control_center; ~/.config/rofi/scripts/cleanup-menu.sh &"
+                "clean"))
       (disk-chart :chart {disk_view == "home" ? disk_dirs.home : disk_dirs.root}))
 
     (box :orientation "horizontal" :spacing 8
