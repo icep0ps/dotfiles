@@ -1,0 +1,10 @@
+#!/bin/sh
+# Block commits that contain secrets. Enable once per clone:
+#   git config core.hooksPath .githooks
+gitleaks=$(command -v gitleaks || echo "$HOME/.local/bin/gitleaks")
+if [ ! -x "$gitleaks" ]; then
+  echo "pre-commit: gitleaks is not installed, so this commit was not checked." >&2
+  echo "Install it (sudo pacman -S gitleaks) or skip once with: git commit --no-verify" >&2
+  exit 1
+fi
+exec "$gitleaks" git --pre-commit --staged --redact --verbose --no-banner
