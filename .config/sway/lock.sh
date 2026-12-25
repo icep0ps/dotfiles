@@ -107,7 +107,7 @@ render() {
   tile() { # tile <x> <y> <icon> <name> <status> <on?>
     local accent=$PINK
     [[ -n $6 ]] && accent=$GREEN
-    box "$1" "$2" $(z 212) $(z 50) "$TEAL" "$CARD"
+    box "$1" "$2" $(z 212) $(z 50) none none
     box $(($1 + $(z 9))) $(($2 + $(z 9))) $(z 32) $(z 32) "$accent" none
     put $(($1 + $(z 19))) $(($2 + $(z 16))) "$FONT" 12 "$TEXT" "$3"
     put $(($1 + $(z 52))) $(($2 + $(z 7))) "$BOLD" 10 "$TEXT" "$4"
@@ -128,7 +128,7 @@ render() {
   # storage
   local tx=$(px 63) ty=$(py 84)
   local row=$ty name path used free color
-  box $tx $ty $(z 420) $(z 56) "$TEAL" "$CARD"
+  box $tx $ty $(z 420) $(z 56) none none
   for name in ROOT:/ HOME:/home; do
     path=${name#*:} name=${name%:*}
     read -r used free < <(df -BM --output=pcent,avail "$path" | tail -1 | tr -d '%M')
