@@ -131,3 +131,12 @@ export EDITOR=nvim
 
 #go lang
 export PATH=$PATH:/usr/local/go/bin
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/overlord/.local/bin:$PATH"
+
+# Generated for envman. Do not edit.
+[ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
+export PATH=$PATH:$HOME/go/bin
+
