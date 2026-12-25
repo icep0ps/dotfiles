@@ -4,12 +4,16 @@ ICON_PLAY="󰐊"
 ICON_PAUSE=""
 ICON_OFFLINE="󰎇"
 
+# kept for the lock screen; runs on its own so waybar never waits for it
+remember() { "$HOME/.config/sway/last-song.sh" "$@" >/dev/null 2>&1 & }
+
 # Try local playerctl first — timeout prevents D-Bus hangs in waybar's polling context
 status=$(timeout 2 playerctl --player=spotify_player status 2>/dev/null)
 
 if [ "$status" = "Playing" ] || [ "$status" = "Paused" ]; then
   artist=$(timeout 2 playerctl --player=spotify_player metadata artist 2>/dev/null)
   title=$(timeout 2 playerctl --player=spotify_player metadata title 2>/dev/null)
+  remember "$title" "$artist" "$(timeout 2 playerctl --player=spotify_player metadata mpris:artUrl 2>/dev/null)"
   [ -z "$title" ] && title="Unknown Title"
   [ "$status" = "Playing" ] && icon="$ICON_PLAY" || icon="$ICON_PAUSE"
   [ -n "$artist" ] && echo "$icon $artist - $title" || echo "$icon $title"
@@ -55,6 +59,8 @@ title=$(echo "$response" | jq -r '.item.name // ""')
 artist=$(echo "$response" | jq -r '.item.artists[0].name // ""')
 
 [ -z "$title" ] && { echo "$ICON_OFFLINE MUSIC PLAYER: [OFF]"; exit 0; }
+
+remember "$title" "$artist" "$(echo "$response" | jq -r '.item.album.images[1].url // .item.album.images[0].url // ""')"
 
 [ "$is_playing" = "true" ] && icon="$ICON_PLAY" || icon="$ICON_PAUSE"
 [ -n "$artist" ] && echo "$icon $artist - $title" || echo "$icon $title"

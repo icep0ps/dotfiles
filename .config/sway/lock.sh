@@ -5,8 +5,10 @@
 
 FONT=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font:style=Regular')
 BOLD=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font:style=Bold')
+# the clock's font and colour (see gtklock/style.css)
+SERIF=$(fc-match -f '%{file}' 'IPAPMincho')
 TEAL='#3ddbd9' CARD='#1a1a1a' TEXT='#ffffff' MUTED='#9a9a9a'
-GREEN='#42ff65' PINK='#ee5396'
+GREEN='#42ff65' PINK='#ee5396' PALE='#c0d4dd'
 
 # magick treats % and a leading @ specially, and song titles can contain both
 safe() { local s=${1//\\/\\\\}; s=${s//%/%%}; [[ $s == @* ]] && s=" $s"; printf '%s' "$s"; }
@@ -14,7 +16,16 @@ safe() { local s=${1//\\/\\\\}; s=${s//%/%%}; [[ $s == @* ]] && s=" $s"; printf 
 # cut <text> <max> : shorten long titles
 cut_to() { if ((${#1} > $2)); then printf '%s…' "${1:0:$2-1}"; else printf '%s' "$1"; fi; }
 
-# Fetch the cover of the current track into $1; only JPEG and PNG are accepted
+# Print $1 as a magick input; only JPEG and PNG are accepted
+image_spec() {
+  case $(file -b --mime-type "$1" 2>/dev/null) in
+  image/jpeg) printf 'jpeg:%s' "$1" ;;
+  image/png) printf 'png:%s' "$1" ;;
+  *) return 1 ;;
+  esac
+}
+
+# Fetch the cover of the current track into $1
 cover() {
   local url
   url=$(timeout 1 playerctl metadata mpris:artUrl 2>/dev/null)
@@ -23,11 +34,14 @@ cover() {
   file://*) cp "${url#file://}" "$1" 2>/dev/null ;;
   *) return 1 ;;
   esac
-  case $(file -b --mime-type "$1" 2>/dev/null) in
-  image/jpeg) printf 'jpeg:%s' "$1" ;;
-  image/png) printf 'png:%s' "$1" ;;
-  *) return 1 ;;
-  esac
+  image_spec "$1"
+}
+
+greeting() {
+  local hour=$((10#$(date +%H)))
+  if ((hour >= 5 && hour < 12)); then echo "Good morning"
+  elif ((hour >= 12 && hour < 18)); then echo "Good afternoon"
+  else echo "Good evening"; fi
 }
 
 render() {
@@ -41,7 +55,22 @@ render() {
   title=$(timeout 1 playerctl metadata title 2>/dev/null)
   artist=$(timeout 1 playerctl metadata artist 2>/dev/null)
   tmp=$(mktemp)
-  art=$(cover "$tmp")
+  # nothing playing: show the saved song, or a greeting if there is none yet
+  local saved="${XDG_CACHE_HOME:-$HOME/.cache}/lockscreen"
+  if [[ -n $title ]]; then
+    # offline, a web cover cannot be fetched: use the saved one if it is this song
+    art=$(cover "$tmp") ||
+      { [[ $(head -n1 "$saved/song" 2>/dev/null) == "$title" ]] && art=$(image_spec "$saved/cover"); }
+  else
+    { read -r title && read -r artist; } 2>/dev/null <"$saved/song"
+    if [[ -n $title ]]; then
+      art=$(image_spec "$saved/cover")
+      artist="Last played${artist:+ · $artist}"
+    else
+      title=$(greeting)
+      artist=$(uptime -p)
+    fi
+  fi
 
   # Elements are scattered to follow the wallpaper's off-centre composition.
   # Positions are percentages of the screen. Sizes go through z() and are drawn
@@ -60,18 +89,16 @@ render() {
   local args=(~/Pictures/wallpaper.jpg -resize "${w}x${h}^" -gravity center -extent "${w}x${h}"
     -fill black -colorize 15%)
 
-  # song card
-  local x=$(px 6) y=$(py 9)
-  box $x $y $(z 420) $(z 122) "$TEAL" "$CARD"
-  box $((x + $(z 11))) $((y + $(z 11))) $(z 100) $(z 100) "$TEAL" none
+  # song card: no outer border, and no picture square unless there is a cover
+  local x=$(px 6) y=$(py 9) tl width=420
+  if [[ -n $art ]]; then tl=$((x + $(z 126))); else tl=$((x + $(z 14))) width=308; fi
+  box $x $y $(z $width) $(z 122) none none
   if [[ -n $art ]]; then
+    box $((x + $(z 11))) $((y + $(z 11))) $(z 100) $(z 100) "$TEAL" none
     args+=("(" "$art" -resize "$(z 98)x$(z 98)^" -gravity center -extent "$(z 98)x$(z 98)" ")"
       -gravity northwest -geometry "+$((x + $(z 12)))+$((y + $(z 12)))" -composite)
-  else
-    put $((x + $(z 44))) $((y + $(z 40))) "$FONT" 26 "$TEAL" "󰝚"
   fi
-  local tl=$((x + $(z 126)))
-  put $tl $((y + $(z 18))) "$BOLD" 11 "$TEXT" "$(cut_to "${title:-No Music Playing}" 32)"
+  put $tl $((y + $(z 12))) "$SERIF" 15 "$PALE" "$(cut_to "$title" 26)"
   put $tl $((y + $(z 42))) "$FONT" 10 "$MUTED" "$(cut_to "$artist" 36)"
   put $tl $((y + $(z 72))) "$FONT" 10 "$TEXT" "󰌾  Locked $(date +%H:%M)  ·  $(date '+%a %d %b')"
   put $tl $((y + $(z 94))) "$FONT" 10 "$TEXT" "󰁹  $batt%"
