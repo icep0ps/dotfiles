@@ -21,7 +21,7 @@ Configuration files for my Arch Linux / Sway setup.
 - **Waybar**: Workspace indicator, mic status, battery, network, memory, VPN status, Spotify integration
 - **Rofi menus**: One shared theme for apps, Wi-Fi (including hidden networks), Bluetooth, VPN and power
 - **Screenshot tool**: Region select with slurp, auto-saved and copied to clipboard
-- **Power notifications**: Battery alerts via Mako on AC plug/unplug
+- **Power notifications**: Mako alerts on AC plug/unplug, and when the battery drops to 20% and 10%
 
 ## Quick Start
 
