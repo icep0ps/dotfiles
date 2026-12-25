@@ -125,21 +125,31 @@ render() {
   tile $(px 10) $(py 81) "󰂚" "Notifications" "${notes:-0} unread" "$notes"
   tile $(px 57) $(py 70) "󰓅" "Data" "${data:-?} this month" on
 
-  # storage
-  local tx=$(px 63) ty=$(py 84)
-  local row=$ty name path used free color
-  box $tx $ty $(z 420) $(z 56) none none
-  for name in ROOT:/ HOME:/home; do
-    path=${name#*:} name=${name%:*}
-    read -r used free < <(df -BM --output=pcent,avail "$path" | tail -1 | tr -d '%M')
-    color=$TEAL
-    ((used >= 95)) && color=$PINK
-    put $((tx + $(z 12))) $((row + $(z 7))) "$BOLD" 10 "$TEXT" "$name"
-    box $((tx + $(z 60))) $((row + $(z 11))) $(z 250) $(z 8) none '#353535'
-    box $((tx + $(z 60))) $((row + $(z 11))) $(($(z 250) * used / 100)) $(z 8) none "$color"
-    put $((tx + $(z 322))) $((row + $(z 7))) "$FONT" 10 "$TEXT" "$((free / 1024)).$((free % 1024 * 10 / 1024))G free"
-    row=$((row + $(z 24)))
-  done
+  # a verse, set like the wallpaper's own lettering
+  # each lock takes the next one, so all of them show before any repeats
+  local verse ref all count turn
+  mapfile -t all < <(grep '^[^#].*|' "$HOME/.config/sway/verses.txt" 2>/dev/null)
+  if ((${#all[@]})); then
+    read -r count 2>/dev/null <"$saved/verse"
+    [[ $count =~ ^[0-9]+$ ]] || count=0
+    turn=$((10#$count % ${#all[@]}))
+    IFS='|' read -r verse ref <<<"${all[turn]}"
+    mkdir -p "$saved" && echo $((turn + 1)) >"$saved/verse"
+  fi
+  if [[ -n $verse ]]; then
+    # heading like the wallpaper's "2B": big figures, small name, dashed rule
+    local vx=$(px 58) vy=$(py 80) lines book=${ref% *} number=${ref##* } wide
+    lines=$(fold -s -w 46 <<<"$verse" | sed 's/ *$//')
+    wide=$(magick -font "$SERIF" -pointsize 22 -kerning 1 label:"$number" -format %w info:)
+    args+=(-kerning 1)
+    put $vx $vy "$SERIF" 22 "$PALE" "$number"
+    args+=(-kerning 4)
+    put $((vx + wide + 12)) $((vy + 10)) "$SERIF" 9 "$MUTED" "${book^^}"
+    args+=(-stroke "$MUTED" -strokewidth 1 -fill none -draw "stroke-dasharray 3 3 line $vx,$((vy + 31)) $((vx + 265)),$((vy + 31))" -stroke none)
+    args+=(-interline-spacing 3 -kerning 0)
+    put $vx $((vy + 40)) "$FONT" 10 "$PALE" "$lines"
+    args+=(-kerning 0 -interline-spacing 0)
+  fi
 
   magick "${args[@]}" "$out"
   local status=$?
