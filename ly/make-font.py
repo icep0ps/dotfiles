@@ -14,7 +14,7 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-WIDTH, HEIGHT, SIZE, BASELINE = 10, 20, 17, 15
+WIDTH, HEIGHT, SIZE, BASELINE = 8, 16, 13, 12
 
 # code page 437: ASCII, accented letters, box drawing and blocks
 GRAPHICS = "\ufffd☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼"
@@ -50,14 +50,15 @@ LINES = {"─": "lr", "│": "ud", "┌": "rd", "┐": "ld", "└": "ru", "┘":
 
 
 def line(char):
-    """Single box lines, 2px thick, so that borders have no gaps."""
+    """Single box lines, drawn so that borders have no gaps."""
     if char not in LINES:
         return None
     image = Image.new("1", (WIDTH, HEIGHT), 0)
     draw = ImageDraw.Draw(image)
     x, y = WIDTH // 2 - 1, HEIGHT // 2 - 1
-    arms = {"l": (0, y, x + 1, y + 1), "r": (x, y, WIDTH - 1, y + 1),
-            "u": (x, 0, x + 1, y + 1), "d": (x, y, x + 1, HEIGHT - 1)}
+    t = 0 if WIDTH < 10 else 1  # extra thickness
+    arms = {"l": (0, y, x + t, y + t), "r": (x, y, WIDTH - 1, y + t),
+            "u": (x, 0, x + t, y + t), "d": (x, y, x + t, HEIGHT - 1)}
     for arm in LINES[char]:
         draw.rectangle(arms[arm], fill=1)
     return image
