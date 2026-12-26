@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn JetBrains Mono Nerd Font into a Linux console font (PSF2).
 
-    make-font.py jbmono-24.psfu.gz [preview.png]
+    make-font.py jbmono.psfu.gz [preview.png]
 
 The console only takes 1-bit bitmap fonts. This one has 256 glyphs on purpose:
 with 512 the console loses the 8 bright colours.
@@ -14,7 +14,7 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-WIDTH, HEIGHT, SIZE, BASELINE = 12, 24, 20, 18
+WIDTH, HEIGHT, SIZE, BASELINE = 10, 20, 17, 15
 
 # code page 437: ASCII, accented letters, box drawing and blocks
 GRAPHICS = "\ufffd☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼"

@@ -6,7 +6,7 @@
 set -e
 [ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
 here=$(dirname "$(readlink -f "$0")")
-font=/usr/local/share/kbd/consolefonts/jbmono-24.psfu.gz
+font=/usr/local/share/kbd/consolefonts/jbmono.psfu.gz
 vconsole=/etc/vconsole.conf
 
 for file in config.ini startup.sh; do
@@ -24,7 +24,7 @@ done
 if [ "$1" = restore ]; then
 	cp -p "$vconsole.orig" "$vconsole"
 else
-	install -D -m 644 "$here/jbmono-24.psfu.gz" "$font"
+	install -D -m 644 "$here/jbmono.psfu.gz" "$font"
 	sed -i '/^FONT=/d' "$vconsole"
 	echo "FONT=$font" >>"$vconsole"
 fi
