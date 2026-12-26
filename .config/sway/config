@@ -54,6 +54,7 @@ bindsym $mod+n exec "${HOME}/.config/eww/scripts/wifi_rofi.sh"
 
 # Open power menue
 bindsym Mod1+F4 exec "${HOME}/.config/waybar/scripts/powermenu.sh"
+bindsym $mod+Escape exec "${HOME}/.config/waybar/scripts/powermenu.sh"
 # bindsym Mod1+F4 exec "${HOME}/.config/waybar/scripts/restart-waybar.sh"
 
 # Toggle notifications center
