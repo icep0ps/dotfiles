@@ -122,8 +122,9 @@
             <child>
               <object class="GtkLabel" id="error-label">
                 <property name="name">error-label</property>
-                <property name="no-show-all">True</property>
-                <property name="label">Wrong password</property>
+                <!-- must stay visible: gtklock only sets its text ("Login failed") -->
+                <property name="visible">True</property>
+                <property name="halign">start</property>
               </object>
               <packing><property name="left-attach">0</property><property name="top-attach">2</property></packing>
             </child>
