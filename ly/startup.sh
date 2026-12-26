@@ -6,7 +6,7 @@
 i=0
 # black red green yellow blue magenta cyan white, then the bright ones
 for colour in \
-	1a1a1a ee5396 42ff65 c0d4dd 87bce4 ee5396 3ddbd9 c0d4dd \
+	101010 ee5396 42ff65 c0d4dd 87bce4 ee5396 3ddbd9 c0d4dd \
 	9a9a9a ee5396 42ff65 c0d4dd 87bce4 ee5396 3ddbd9 ffffff; do
 	printf '\033]P%x%s' "$i" "$colour"
 	i=$((i + 1))

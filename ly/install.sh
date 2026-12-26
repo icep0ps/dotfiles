@@ -1,9 +1,14 @@
 #!/bin/sh
-# sudo ./install.sh          install the themed ly files (keeps the originals)
+# sudo ./install.sh          install the themed ly files and console font
 # sudo ./install.sh restore  put the originals back
+#
+# The font applies to every text console and to the boot messages, not only ly.
 set -e
 [ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
 here=$(dirname "$(readlink -f "$0")")
+font=/usr/local/share/kbd/consolefonts/jbmono-24.psfu.gz
+vconsole=/etc/vconsole.conf
+
 for file in config.ini startup.sh; do
 	mode=644
 	[ "$file" = startup.sh ] && mode=755
@@ -14,4 +19,15 @@ for file in config.ini startup.sh; do
 		install -m "$mode" "$here/$file" "/etc/ly/$file"
 	fi
 done
-echo "Done. ly picks it up after a reboot."
+
+[ -e "$vconsole.orig" ] || cp -p "$vconsole" "$vconsole.orig"
+if [ "$1" = restore ]; then
+	cp -p "$vconsole.orig" "$vconsole"
+else
+	install -D -m 644 "$here/jbmono-24.psfu.gz" "$font"
+	sed -i '/^FONT=/d' "$vconsole"
+	echo "FONT=$font" >>"$vconsole"
+fi
+mkinitcpio -P # the boot image carries its own copy of the font
+
+echo "Done. Reboot to see it."
